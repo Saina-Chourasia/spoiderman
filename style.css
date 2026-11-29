@@ -236,6 +236,298 @@ button {
   border-bottom: 3px solid var(--ink);
 }
 
+.cv {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 30px;
+  padding: 120px 40px 60px;
+  align-items: start;
+  position: relative;
+}
+
+.mast {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+.prc {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  padding: 15px 20px;
+  font-family: var(--f-b);
+  font-weight: 900;
+  font-size: 2.5rem;
+  text-align: center;
+  box-shadow: var(--sh);
+  line-height: 1;
+}
+
+.prc span {
+  font-size: 0.65rem;
+  display: block;
+  margin-top: 8px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+.cir {
+  width: 130px;
+  height: 130px;
+  border: 3px dashed var(--red);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--f-d);
+  color: var(--red);
+  transform: rotate(-12deg);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.cir span {
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+}
+
+.gl {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  font-family: var(--f-d);
+  font-size: clamp(4rem, 10vw, 9rem);
+  line-height: 0.85;
+  position: relative;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink);
+  align-self: center;
+  margin: 0;
+  z-index: 5;
+}
+
+.gl::before,
+.gl::after {
+  content: attr(data-t);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.gl::before {
+  color: var(--red);
+  animation: t1 2.5s infinite linear alternate-reverse;
+}
+
+.gl::after {
+  color: var(--cyan);
+  animation: t2 3.1s infinite linear alternate-reverse;
+}
+
+@keyframes t1 {
+  0%,
+  100% {
+    clip-path: inset(0 0 85% 0);
+    transform: translate(-5px, 0);
+  }
+  20% {
+    clip-path: inset(15% 0 60% 0);
+    transform: translate(5px, 2px);
+  }
+  40% {
+    clip-path: inset(45% 0 30% 0);
+    transform: translate(-3px, -2px);
+  }
+  60% {
+    clip-path: inset(75% 0 5% 0);
+    transform: translate(6px, 0);
+  }
+  80% {
+    clip-path: inset(5% 0 80% 0);
+    transform: translate(-4px, 3px);
+  }
+}
+
+@keyframes t2 {
+  0%,
+  100% {
+    clip-path: inset(80% 0 0 0);
+    transform: translate(4px, 0);
+  }
+  25% {
+    clip-path: inset(35% 0 40% 0);
+    transform: translate(-5px, -3px);
+  }
+  50% {
+    clip-path: inset(10% 0 65% 0);
+    transform: translate(3px, 4px);
+  }
+  75% {
+    clip-path: inset(60% 0 15% 0);
+    transform: translate(-6px, 0);
+  }
+}
+
+.stk {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  align-items: flex-end;
+  z-index: 6;
+}
+
+.st {
+  font-family: var(--f-d);
+  font-size: 2.2rem;
+  padding: 15px 25px;
+  border: 3px solid var(--ink);
+  box-shadow: var(--sh);
+  transform: rotate(var(--r, 5deg));
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+}
+
+.st:hover {
+  transform: rotate(var(--r, 5deg)) scale(1.12) translateY(-6px);
+  z-index: 10;
+}
+
+.s1 {
+  background: var(--yellow);
+}
+.s2 {
+  background: var(--pink);
+  color: var(--paper);
+}
+.s3 {
+  background: var(--cyan);
+}
+
+.bkl {
+  grid-column: 1 / -1;
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: var(--sh-lg);
+}
+
+.bkl img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.2);
+}
+
+.bkl::before,
+.bkl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bkl::before {
+  background: var(--blue);
+  mix-blend-mode: multiply;
+}
+.bkl::after {
+  background: var(--red);
+  mix-blend-mode: screen;
+  opacity: 0.5;
+}
+
+.acts {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 25px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  z-index: 5;
+}
+
+.btn {
+  font-family: var(--f-d);
+  font-size: 1.6rem;
+  padding: 16px 32px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: var(--sh);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    background 0.15s;
+}
+
+.btn:hover {
+  background: var(--yellow);
+}
+
+.btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.b1 {
+  color: var(--red);
+}
+.b2 {
+  color: var(--blue);
+}
+
+.tk {
+  padding: 0;
+  min-height: auto;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  background: var(--yellow);
+  overflow: hidden;
+  position: relative;
+}
+
+.mrq {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  padding: 10px 0;
+}
+
+.trk {
+  display: flex;
+  white-space: nowrap;
+  animation: mrqs 25s linear infinite;
+}
+
+.trk span {
+  font-family: var(--f-d);
+  font-size: 2.8rem;
+  padding: 0 10px;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+@keyframes mrqs {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 @media (max-width: 960px) {
   #hd {
     gap: 10px;
@@ -263,6 +555,35 @@ button {
     font-size: 0.8rem;
     padding: 6px 10px;
   }
+  .cv {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto auto;
+    padding: 100px 20px 40px;
+  }
+  .mast {
+    grid-column: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gl {
+    grid-column: 1;
+    grid-row: auto;
+    font-size: clamp(3rem, 14vw, 6rem);
+  }
+  .stk {
+    grid-column: 1;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .bkl {
+    grid-column: 1;
+    height: 160px;
+  }
+  .acts {
+    grid-column: 1;
+  }
 }
 
 @media (max-width: 640px) {
@@ -271,6 +592,28 @@ button {
   }
   html {
     scroll-padding-top: 140px;
+  }
+  .prc {
+    font-size: 1.8rem;
+    padding: 10px 14px;
+  }
+  .cir {
+    width: 90px;
+    height: 90px;
+  }
+  .cir span {
+    font-size: 0.8rem;
+  }
+  .st {
+    font-size: 1.5rem;
+    padding: 10px 16px;
+  }
+  .btn {
+    font-size: 1.2rem;
+    padding: 12px 20px;
+  }
+  .trk span {
+    font-size: 2rem;
   }
 }
 
