@@ -152,3 +152,31 @@ let links = d.querySelectorAll(".nv a");
 links.forEach(function (a) {
   a.addEventListener("click", thwip);
 });
+
+let stks = d.querySelectorAll(".st");
+stks.forEach(function (s) {
+  let r = (Math.random() * 24 - 12).toFixed(1);
+  s.style.setProperty("--r", r + "deg");
+});
+
+let rm = w.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let gl = d.querySelector(".gl");
+if (gl && !rm) {
+  let jit = function () {
+    let x1 = (Math.random() * 6 - 3).toFixed(1);
+    let y1 = (Math.random() * 4 - 2).toFixed(1);
+    let x2 = (Math.random() * 6 - 3).toFixed(1);
+    let y2 = (Math.random() * 4 - 2).toFixed(1);
+    gl.style.textShadow =
+      x1 +
+      "px " +
+      y1 +
+      "px 0 var(--red), " +
+      x2 +
+      "px " +
+      y2 +
+      "px 0 var(--cyan)";
+    setTimeout(jit, 80 + Math.random() * 150);
+  };
+  jit();
+}
