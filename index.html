@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>spoiderman</title>
+    <meta
+      name="description"
+      content="a comic that scrolls. anyone can wear the mask."
+    />
+    <meta name="theme-color" content="#1a1a1a" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕷️</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo:wght@400;700;900&family=Permanent+Marker&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="p"></div>
+    <div id="h"></div>
+    <div id="g"></div>
+
+    <header id="hd">
+      <div class="lg">SPDRMN</div>
+      <nav class="nv">
+        <a href="#cv">Cover</a>
+        <a href="#tk">Ticker</a>
+        <a href="#pn">Panels</a>
+        <a href="#rs">Society</a>
+        <a href="#cn">Canon</a>
+        <a href="#qz">Quiz</a>
+        <a href="#mf">Mask</a>
+      </nav>
+      <div class="eb">EARTH-42</div>
+      <button id="bt" aria-pressed="false" aria-label="toggle beat">
+        ♫ BEAT
+      </button>
+    </header>
+
+    <main>
+      <section id="cv" class="s" aria-label="cover"></section>
+      <section id="tk" class="s" aria-label="ticker"></section>
+      <section id="pn" class="s" aria-label="panels"></section>
+      <section id="rs" class="s" aria-label="spider society roster"></section>
+      <section id="cn" class="s" aria-label="canon timeline"></section>
+      <section id="qz" class="s" aria-label="quiz"></section>
+      <section id="mf" class="s" aria-label="manifesto"></section>
+      <section id="ft" class="s" aria-label="footer"></section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
