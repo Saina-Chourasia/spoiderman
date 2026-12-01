@@ -220,6 +220,7 @@ let sps = [
     cls: "t-miles",
     acc: "#e63946",
     img: "https://picsum.photos/seed/miles-morales-portrait/500/700",
+    pal: ["#e63946", "#1a1a1a", "#ffd60a"],
   },
   {
     nm: "GWEN STACY",
@@ -230,6 +231,7 @@ let sps = [
     cls: "t-gwen",
     acc: "#ff70a6",
     img: "https://picsum.photos/seed/gwen-stacy-drums/500/700",
+    pal: ["#ff70a6", "#a2d2ff", "#e0aaff"],
   },
   {
     nm: "MIGUEL O'HARA",
@@ -240,6 +242,7 @@ let sps = [
     cls: "t-miguel",
     acc: "#00f5d4",
     img: "https://picsum.photos/seed/miguel-ohara-2099/500/700",
+    pal: ["#00f5d4", "#0a0e14", "#1a2634"],
   },
   {
     nm: "HOBIE BROWN",
@@ -250,6 +253,7 @@ let sps = [
     cls: "t-hobie",
     acc: "#ffd60a",
     img: "https://picsum.photos/seed/hobie-brown-punk/500/700",
+    pal: ["#ffd60a", "#e63946", "#457b9d"],
   },
   {
     nm: "PETER B. PARKER",
@@ -260,6 +264,7 @@ let sps = [
     cls: "t-peterb",
     acc: "#c1854e",
     img: "https://picsum.photos/seed/peter-b-parker/500/700",
+    pal: ["#c1854e", "#f5e6d3", "#8b5e3c"],
   },
 ];
 
@@ -355,3 +360,148 @@ if (rm) {
     el.classList.add("sh2");
   });
 }
+
+let qs = [
+  {
+    q: "A villain has a hostage. What's your first move?",
+    a: [
+      { t: "Web-swing in fast, figure it out mid-air", w: [3, 0, 0, 1, 0] },
+      { t: "Assess the perimeter, plan the entry", w: [0, 1, 3, 0, 0] },
+      { t: "Talk them down. Words first, webs later", w: [0, 0, 0, 1, 3] },
+    ],
+  },
+  {
+    q: "Your Earth is falling apart. What do you do?",
+    a: [
+      { t: "Break the canon if it means saving people", w: [3, 1, 0, 2, 0] },
+      { t: "Find the one responsible and make them pay", w: [0, 0, 3, 1, 0] },
+      { t: "Rally everyone. No one fights alone", w: [1, 2, 0, 0, 3] },
+    ],
+  },
+  {
+    q: "Pick a hiding spot when the heat is on.",
+    a: [
+      { t: "Rooftop above the city, watching everything", w: [3, 0, 1, 0, 0] },
+      { t: "Underground, off the grid, no signal", w: [0, 1, 2, 3, 0] },
+      { t: "In plain sight, hoodie up, walking fast", w: [0, 0, 0, 0, 3] },
+    ],
+  },
+  {
+    q: "What keeps you going when it all falls apart?",
+    a: [
+      { t: "The people I can't let down", w: [3, 1, 0, 0, 1] },
+      { t: "The rhythm. I just keep playing", w: [0, 3, 0, 1, 0] },
+      { t: "Spite. Pure unfiltered spite", w: [0, 0, 2, 3, 0] },
+    ],
+  },
+  {
+    q: "The Society says jump. You say...",
+    a: [
+      { t: "Why are we jumping?", w: [2, 0, 0, 3, 0] },
+      { t: "Which direction?", w: [0, 1, 3, 0, 0] },
+      { t: "Already airborne", w: [1, 0, 0, 0, 3] },
+    ],
+  },
+];
+
+let qi = 0;
+let scores = [0, 0, 0, 0, 0];
+let qbody = d.getElementById("qbody");
+let res = d.getElementById("res");
+let qst = d.getElementById("qst");
+let ans = d.getElementById("ans");
+let prg = d.getElementById("prg");
+let rname = d.getElementById("rname");
+let rerth = d.getElementById("rerth");
+let rblr = d.getElementById("rblr");
+let pch = d.getElementById("pch");
+let rqt = d.getElementById("rqt");
+let rmt = d.getElementById("rmt");
+
+function showQ() {
+  let q = qs[qi];
+  prg.textContent = qi + 1 + " / " + qs.length;
+  qst.textContent = q.q;
+  ans.innerHTML = "";
+  let keys2 = ["A", "B", "C"];
+  q.a.forEach(function (opt, i) {
+    let b = d.createElement("button");
+    b.className = "a";
+    b.innerHTML =
+      '<span class="kbd">' + keys2[i] + "</span><span>" + opt.t + "</span>";
+    b.addEventListener("click", function () {
+      pick(i);
+    });
+    ans.appendChild(b);
+  });
+}
+
+function pick(i) {
+  let opt = qs[qi].a[i];
+  opt.w.forEach(function (v, j) {
+    scores[j] += v;
+  });
+  thwip();
+  qi++;
+  if (qi < qs.length) {
+    showQ();
+  } else {
+    showRes();
+  }
+}
+
+function showRes() {
+  let max = Math.max.apply(null, scores);
+  let idx = scores.indexOf(max);
+  let sp = sps[idx];
+  qbody.classList.add("hid");
+  res.classList.remove("hid");
+  d.documentElement.style.setProperty("--accent", sp.acc);
+  rname.textContent = sp.nm;
+  rerth.textContent = sp.er;
+  rblr.textContent = sp.rl;
+  pch.innerHTML = "";
+  sp.pal.forEach(function (c) {
+    let chip = d.createElement("div");
+    chip.className = "chip";
+    chip.style.background = c;
+    pch.appendChild(chip);
+  });
+  rqt.textContent = '"' + sp.qt + '"';
+}
+
+function resetQ() {
+  qi = 0;
+  scores = [0, 0, 0, 0, 0];
+  res.classList.add("hid");
+  qbody.classList.remove("hid");
+  d.documentElement.style.setProperty("--accent", "#e63946");
+  showQ();
+}
+
+rmt.addEventListener("click", function () {
+  resetQ();
+  thwip();
+});
+
+showQ();
+
+let words = ["THWIP!", "POW!", "KRAK!", "BAM!", "ZIP!", "WHAM!"];
+let cols = ["#e63946", "#00f5d4", "#ffd60a", "#ff70a6", "#457b9d"];
+
+d.addEventListener("click", function (e) {
+  if (rm) return;
+  let tag = e.target.tagName;
+  if (tag === "BUTTON" || tag === "A" || tag === "INPUT") return;
+  let el = d.createElement("div");
+  el.className = "bst";
+  el.textContent = words[Math.floor(Math.random() * words.length)];
+  el.style.left = e.clientX + "px";
+  el.style.top = e.clientY + "px";
+  el.style.color = cols[Math.floor(Math.random() * cols.length)];
+  el.style.setProperty("--rot", (Math.random() * 30 - 15).toFixed(0) + "deg");
+  d.body.appendChild(el);
+  setTimeout(function () {
+    el.remove();
+  }, 700);
+});
