@@ -1,12 +1,148 @@
 let p = document.getElementById("p");
 let bt = document.getElementById("bt");
-let hd = document.getElementById("hd");
 let w = window;
 let d = document;
-let on = false;
-let ctx = null;
-let nodes = [];
-let tmr = null;
+let rm = w.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let au = {
+  ctx: null,
+  on: false,
+  timer: null,
+  next: 0,
+  pos: 0,
+  noise: null,
+  bpm: 92,
+};
+
+function getCtx() {
+  if (!au.ctx) {
+    let AC = w.AudioContext || w.webkitAudioContext;
+    if (!AC) return null;
+    au.ctx = new AC();
+    let len = au.ctx.sampleRate * 1;
+    let buf = au.ctx.createBuffer(1, len, au.ctx.sampleRate);
+    let data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    au.noise = buf;
+  }
+  return au.ctx;
+}
+
+function kick(t) {
+  let c = au.ctx;
+  let o = c.createOscillator();
+  let g = c.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+  g.gain.setValueAtTime(0.8, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start(t);
+  o.stop(t + 0.3);
+}
+
+function snare(t) {
+  let c = au.ctx;
+  let n = c.createBufferSource();
+  n.buffer = au.noise;
+  let f = c.createBiquadFilter();
+  f.type = "bandpass";
+  f.frequency.value = 1800;
+  f.Q.value = 0.8;
+  let g = c.createGain();
+  g.gain.setValueAtTime(0.35, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+  n.connect(f);
+  f.connect(g);
+  g.connect(c.destination);
+  n.start(t);
+  n.stop(t + 0.15);
+  let o = c.createOscillator();
+  let og = c.createGain();
+  o.type = "triangle";
+  o.frequency.value = 180;
+  og.gain.setValueAtTime(0.2, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  o.connect(og);
+  og.connect(c.destination);
+  o.start(t);
+  o.stop(t + 0.08);
+}
+
+function hat(t) {
+  let c = au.ctx;
+  let n = c.createBufferSource();
+  n.buffer = au.noise;
+  let f = c.createBiquadFilter();
+  f.type = "highpass";
+  f.frequency.value = 8000;
+  let g = c.createGain();
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+  n.connect(f);
+  f.connect(g);
+  g.connect(c.destination);
+  n.start(t);
+  n.stop(t + 0.05);
+}
+
+function sched() {
+  let c = au.ctx;
+  let spb = 60 / au.bpm;
+  let step = spb / 4;
+  while (au.next < c.currentTime + 0.12) {
+    let b = au.pos % 16;
+    if (b === 0 || b === 7 || b === 8) kick(au.next);
+    if (b === 4 || b === 12) snare(au.next);
+    if (b % 2 === 0) hat(au.next);
+    au.next += step;
+    au.pos++;
+  }
+}
+
+function startBeat() {
+  let c = getCtx();
+  if (!c) return;
+  if (c.state === "suspended") c.resume();
+  au.next = c.currentTime + 0.06;
+  au.pos = 0;
+  au.timer = setInterval(sched, 30);
+}
+
+function stopBeat() {
+  if (au.timer) {
+    clearInterval(au.timer);
+    au.timer = null;
+  }
+}
+
+function toggleBeat() {
+  au.on = !au.on;
+  bt.setAttribute("aria-pressed", au.on ? "true" : "false");
+  if (au.on) startBeat();
+  else stopBeat();
+}
+
+function blip() {
+  let c = getCtx();
+  if (!c) return;
+  if (c.state === "suspended") c.resume();
+  let o = c.createOscillator();
+  let g = c.createGain();
+  o.type = "square";
+  o.frequency.setValueAtTime(880, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(220, c.currentTime + 0.1);
+  g.gain.setValueAtTime(0.08, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.15);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start();
+  o.stop(c.currentTime + 0.15);
+}
 
 function calc() {
   let sh = d.documentElement.scrollHeight - w.innerHeight;
@@ -15,142 +151,36 @@ function calc() {
   p.style.setProperty("--sw", pct + "%");
 }
 
-function toggleBeat() {
-  on = !on;
-  bt.setAttribute("aria-pressed", on ? "true" : "false");
-  if (on) {
-    startBeat();
-  } else {
-    stopBeat();
-  }
-}
-
-function startBeat() {
-  if (!ctx) {
-    let AC = w.AudioContext || w.webkitAudioContext;
-    if (!AC) return;
-    ctx = new AC();
-  }
-  if (ctx.state === "suspended") ctx.resume();
-  let bpm = 92;
-  let spb = 60 / bpm;
-  let step = spb / 4;
-  let next = ctx.currentTime + 0.05;
-  let pos = 0;
-  let kick = function (t) {
-    let o = ctx.createOscillator();
-    let g = ctx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(120, t);
-    o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
-    g.gain.setValueAtTime(0.8, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start(t);
-    o.stop(t + 0.3);
-  };
-  let snare = function (t) {
-    let n = ctx.createBufferSource();
-    let b = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
-    let data = b.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    n.buffer = b;
-    let f = ctx.createBiquadFilter();
-    f.type = "bandpass";
-    f.frequency.value = 1400;
-    f.Q.value = 0.7;
-    let g = ctx.createGain();
-    g.gain.setValueAtTime(0.4, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-    n.connect(f);
-    f.connect(g);
-    g.connect(ctx.destination);
-    n.start(t);
-    n.stop(t + 0.2);
-  };
-  let hat = function (t) {
-    let n = ctx.createBufferSource();
-    let b = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
-    let data = b.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    n.buffer = b;
-    let f = ctx.createBiquadFilter();
-    f.type = "highpass";
-    f.frequency.value = 7000;
-    let g = ctx.createGain();
-    g.gain.setValueAtTime(0.15, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-    n.connect(f);
-    f.connect(g);
-    g.connect(ctx.destination);
-    n.start(t);
-    n.stop(t + 0.05);
-  };
-  let tick = function () {
-    if (!on) return;
-    while (next < ctx.currentTime + 0.1) {
-      let beat = pos % 16;
-      if (beat === 0 || beat === 8) kick(next);
-      if (beat === 4 || beat === 12) snare(next);
-      if (beat % 2 === 0) hat(next);
-      next += step;
-      pos++;
-    }
-    tmr = requestAnimationFrame(tick);
-  };
-  tick();
-}
-
-function stopBeat() {
-  if (tmr) {
-    cancelAnimationFrame(tmr);
-    tmr = null;
-  }
-}
-
-function thwip() {
-  if (!ctx) return;
-  if (ctx.state === "suspended") ctx.resume();
-  let o = ctx.createOscillator();
-  let g = ctx.createGain();
-  o.type = "square";
-  o.frequency.setValueAtTime(880, ctx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.1);
-  g.gain.setValueAtTime(0.1, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-  o.connect(g);
-  g.connect(ctx.destination);
-  o.start();
-  o.stop(ctx.currentTime + 0.15);
-}
-
 bt.addEventListener("click", function () {
   toggleBeat();
-  thwip();
+  blip();
 });
 
 w.addEventListener("scroll", calc, { passive: true });
 w.addEventListener("resize", calc);
 calc();
 
-let keys = { b: "bt" };
+let keys = {
+  b: function () {
+    bt.click();
+  },
+  q: function () {
+    d.getElementById("qz").scrollIntoView();
+  },
+  m: function () {
+    d.getElementById("mf").scrollIntoView();
+  },
+};
+
 d.addEventListener("keydown", function (e) {
   if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
   let k = e.key.toLowerCase();
-  if (keys[k]) {
-    let el = d.getElementById(keys[k]);
-    if (el) el.click();
-  }
+  if (keys[k]) keys[k]();
 });
 
 let links = d.querySelectorAll(".nv a");
 links.forEach(function (a) {
-  a.addEventListener("click", thwip);
+  a.addEventListener("click", blip);
 });
 
 let stks = d.querySelectorAll(".st");
@@ -159,7 +189,6 @@ stks.forEach(function (s) {
   s.style.setProperty("--r", r + "deg");
 });
 
-let rm = w.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let gl = d.querySelector(".gl");
 if (gl && !rm) {
   let jit = function () {
@@ -188,27 +217,33 @@ rvs.forEach(function (el) {
   el.style.transitionDelay = delay * 0.12 + "s";
 });
 
-let io = new IntersectionObserver(
-  function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        en.target.classList.add("sh");
-        io.unobserve(en.target);
-      }
-    });
-  },
-  { threshold: 0.15, rootMargin: "0px 0px -60px 0px" },
-);
-
-rvs.forEach(function (el) {
-  io.observe(el);
-});
-
-if (rm) {
+let io = null;
+if ("IntersectionObserver" in w && !rm) {
+  io = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("sh");
+          io.unobserve(en.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
+  );
+  rvs.forEach(function (el) {
+    io.observe(el);
+  });
+} else {
   rvs.forEach(function (el) {
     el.classList.add("sh");
   });
 }
+
+setTimeout(function () {
+  rvs.forEach(function (el) {
+    if (!el.classList.contains("sh")) el.classList.add("sh");
+  });
+}, 1500);
 
 let sps = [
   {
@@ -219,7 +254,7 @@ let sps = [
     qt: "Everyone keeps telling me it gets better. I think I gotta make it better.",
     cls: "t-miles",
     acc: "#e63946",
-    img: "https://picsum.photos/seed/miles-morales-portrait/500/700",
+    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4NxivdpAPYte5V__bb9qkH5uaNhr4Y5smOHOGhC4i5Q&s=10",
     pal: ["#e63946", "#1a1a1a", "#ffd60a"],
   },
   {
@@ -230,7 +265,7 @@ let sps = [
     qt: "Sometimes the people closest to you are the ones you gotta protect the most.",
     cls: "t-gwen",
     acc: "#ff70a6",
-    img: "https://picsum.photos/seed/gwen-stacy-drums/500/700",
+    img: "https://i.pinimg.com/1200x/55/e4/17/55e417bb223030e9a812f1267e6e976c.jpg",
     pal: ["#ff70a6", "#a2d2ff", "#e0aaff"],
   },
   {
@@ -241,7 +276,7 @@ let sps = [
     qt: "The canon is not a suggestion. It is the architecture of reality itself.",
     cls: "t-miguel",
     acc: "#00f5d4",
-    img: "https://picsum.photos/seed/miguel-ohara-2099/500/700",
+    img: "https://i.pinimg.com/736x/94/a2/78/94a278dfeb6ad2aa7eecf1fa39dabdde.jpg",
     pal: ["#00f5d4", "#0a0e14", "#1a2634"],
   },
   {
@@ -252,7 +287,7 @@ let sps = [
     qt: "I don't do what I'm told. I do what needs doing.",
     cls: "t-hobie",
     acc: "#ffd60a",
-    img: "https://picsum.photos/seed/hobie-brown-punk/500/700",
+    img: "https://i.pinimg.com/1200x/44/fe/1e/44fe1e72fc1ec8ad3a96361fb6e4e316.jpg",
     pal: ["#ffd60a", "#e63946", "#457b9d"],
   },
   {
@@ -263,7 +298,7 @@ let sps = [
     qt: "You don't need the suit to be Spider-Man. You just need to keep showing up.",
     cls: "t-peterb",
     acc: "#c1854e",
-    img: "https://picsum.photos/seed/peter-b-parker/500/700",
+    img: "https://i.pinimg.com/1200x/e9/f2/ff/e9f2ffc0083c00377976f42198093803.jpg",
     pal: ["#c1854e", "#f5e6d3", "#8b5e3c"],
   },
 ];
@@ -271,7 +306,6 @@ let sps = [
 let tabs = d.querySelectorAll(".t");
 let crd = d.getElementById("crd");
 let ci = d.getElementById("ci");
-let duo = d.getElementById("duo");
 let etg = d.getElementById("etg");
 let snm = d.getElementById("snm");
 let rl = d.getElementById("rl");
@@ -307,7 +341,7 @@ tabs.forEach(function (t) {
     let i = parseInt(t.dataset.i);
     if (i !== cur) {
       setCard(i);
-      thwip();
+      blip();
     }
   });
 });
@@ -317,45 +351,47 @@ setCard(0);
 let evs = d.querySelectorAll(".ev");
 let cnum = d.getElementById("cnum");
 
-let cio = new IntersectionObserver(
-  function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        en.target.classList.add("sh");
-        let n = en.target.dataset.c;
-        if (n) cnum.textContent = n.padStart(2, "0");
-      }
-    });
-  },
-  { threshold: 0.4, rootMargin: "0px 0px -20% 0px" },
-);
-
-evs.forEach(function (el) {
-  cio.observe(el);
-});
-
-let lns = d.querySelectorAll(".rv2");
-let lio = new IntersectionObserver(
-  function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        en.target.classList.add("sh2");
-        lio.unobserve(en.target);
-      }
-    });
-  },
-  { threshold: 0.2 },
-);
-
-lns.forEach(function (el, i) {
-  el.style.transitionDelay = i * 0.15 + "s";
-  lio.observe(el);
-});
-
-if (rm) {
+if ("IntersectionObserver" in w && !rm) {
+  let cio = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("sh");
+          let n = en.target.dataset.c;
+          if (n) cnum.textContent = n.padStart(2, "0");
+        }
+      });
+    },
+    { threshold: 0.35, rootMargin: "0px 0px -15% 0px" },
+  );
+  evs.forEach(function (el) {
+    cio.observe(el);
+  });
+} else {
   evs.forEach(function (el) {
     el.classList.add("sh");
   });
+}
+
+let lns = d.querySelectorAll(".rv2");
+
+if ("IntersectionObserver" in w && !rm) {
+  let lio = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("sh2");
+          lio.unobserve(en.target);
+        }
+      });
+    },
+    { threshold: 0.2 },
+  );
+  lns.forEach(function (el, i) {
+    el.style.transitionDelay = i * 0.15 + "s";
+    lio.observe(el);
+  });
+} else {
   lns.forEach(function (el) {
     el.classList.add("sh2");
   });
@@ -428,7 +464,11 @@ function showQ() {
     let b = d.createElement("button");
     b.className = "a";
     b.innerHTML =
-      '<span class="kbd">' + keys2[i] + "</span><span>" + opt.t + "</span>";
+      '<span class="kbd" aria-hidden="true">' +
+      keys2[i] +
+      "</span><span>" +
+      opt.t +
+      "</span>";
     b.addEventListener("click", function () {
       pick(i);
     });
@@ -441,7 +481,7 @@ function pick(i) {
   opt.w.forEach(function (v, j) {
     scores[j] += v;
   });
-  thwip();
+  blip();
   qi++;
   if (qi < qs.length) {
     showQ();
@@ -481,7 +521,7 @@ function resetQ() {
 
 rmt.addEventListener("click", function () {
   resetQ();
-  thwip();
+  blip();
 });
 
 showQ();
